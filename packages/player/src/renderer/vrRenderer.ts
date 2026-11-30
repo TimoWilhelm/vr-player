@@ -1,5 +1,7 @@
 /* eslint-disable no-underscore-dangle */
+import { MediaControls } from '../controls/mediaControls';
 import { Renderer, VideoFrameTracker } from './renderer';
+import { XrMediaControls } from '../controls/xrMediaControls';
 import { mat4, vec4 } from 'gl-matrix';
 import type { Format, Layout } from '../types';
 import type { RenderProps } from './renderProps';
@@ -8,6 +10,10 @@ import type { Texture2DOptions } from 'regl';
 export class VrRenderer extends Renderer {
   private raf = 0;
   private frameTracker: VideoFrameTracker | null = null;
+  private stopped = false;
+  private overlay: XrMediaControls | null = null;
+  private readonly controls: MediaControls;
+  private readonly ownsControls: boolean;
 
   constructor(
     private readonly xrSession: XRSession,
@@ -16,28 +22,50 @@ export class VrRenderer extends Renderer {
     layout: Layout,
     flipLayout: boolean,
     format: Format,
+    controls?: MediaControls,
   ) {
     super(canvas, layout, flipLayout, format);
+    this.controls = controls ?? new MediaControls(video, xrSession);
+    this.ownsControls = !controls;
   }
 
   protected stopDrawLoop(): void {
+    this.stopped = true;
     this.xrSession.cancelAnimationFrame(this.raf);
     this.frameTracker?.stop();
+    this.overlay?.dispose();
+    this.overlay = null;
+    if (this.ownsControls) this.controls.dispose();
   }
 
   protected async startDrawLoop(): Promise<void> {
     // **** First hack to get this to work with regl:
     await this.regl._gl.makeXRCompatible();
+    if (this.stopped) return;
     await this.xrSession.updateRenderState({
       baseLayer: new XRWebGLLayer(this.xrSession, this.regl._gl),
       depthFar: this.xrSession.renderState.depthFar,
       depthNear: this.xrSession.renderState.depthNear,
     });
+    if (this.stopped) return;
 
     const rates = this.xrSession.supportedFrameRates;
     if (rates && rates.length > 0) {
       const maxRate = Math.max(...Array.from(rates));
       await this.xrSession.updateTargetFrameRate(maxRate);
+    }
+    if (this.stopped) return;
+
+    const xrReferenceSpace =
+      await this.xrSession.requestReferenceSpace('local');
+    if (this.stopped) return;
+    if (!this.xrSession.domOverlayState || this.ownsControls) {
+      this.overlay = new XrMediaControls(
+        this.regl,
+        this.xrSession,
+        xrReferenceSpace,
+        this.controls,
+      );
     }
 
     const textureProps: Texture2DOptions = { data: this.video, flipY: true };
@@ -54,13 +82,11 @@ export class VrRenderer extends Renderer {
     const tempEye = vec4.create();
 
     const offsets = this.getTexCoordScaleOffsets();
-    const xrReferenceSpace =
-      await this.xrSession.requestReferenceSpace('local');
-
     const drawLoop: XRFrameRequestCallback = (
-      _time: DOMHighResTimeStamp,
+      time: DOMHighResTimeStamp,
       xrFrame: XRFrame,
     ) => {
+      if (this.stopped) return;
       const glLayer = this.xrSession.renderState.baseLayer;
       const pose = xrFrame.getViewerPose(xrReferenceSpace);
 
@@ -86,6 +112,7 @@ export class VrRenderer extends Renderer {
       if (frameTracker.consumeFrame()) {
         texture.subimage(textureProps);
       }
+      this.overlay?.update(time, xrFrame, pose);
 
       // Render each eye.
       pose.views.forEach((poseView) => {
@@ -93,7 +120,7 @@ export class VrRenderer extends Renderer {
 
         const viewport = glLayer.getViewport(poseView);
 
-        if (viewport === undefined) {
+        if (!viewport) {
           throw new Error('Viewport is undefined');
         }
 
@@ -122,6 +149,7 @@ export class VrRenderer extends Renderer {
             poseView.eye === 'left' ? offsets[0] : offsets[1],
         };
         this.cmdRender(props);
+        this.overlay?.draw(vp, viewport);
       });
 
       this.raf = this.xrSession.requestAnimationFrame(drawLoop);

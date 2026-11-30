@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @layer base {
   html,
@@ -11,14 +11,137 @@
 
 @layer components {
   .grid-effect {
-    background: linear-gradient(
-        180deg,
-        transparent 0,
-        var(--color-slate-800) 66vh
-      ),
-      fixed 0 0 /20px 20px radial-gradient(rgba(236, 236, 236, 0.2) 1px, transparent
-            0),
-      fixed 10px 10px /20px 20px radial-gradient(rgba(236, 236, 236, 0.2) 1px, transparent
-            0);
+    background:
+      linear-gradient(180deg, transparent 0, var(--color-slate-800) 66vh),
+      fixed 0 0 /20px 20px
+        radial-gradient(rgba(236, 236, 236, 0.2) 1px, transparent 0),
+      fixed 10px 10px /20px 20px
+        radial-gradient(rgba(236, 236, 236, 0.2) 1px, transparent 0);
+  }
+}
+
+.xr-overlay {
+  display: none;
+}
+
+.xr-overlay[data-active='true'] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 5vh 4vw;
+  background: transparent;
+  color: #f8fafc;
+}
+
+.xr-overlay::backdrop {
+  background: transparent;
+}
+
+.xr-media-controls {
+  width: min(100%, 850px);
+  padding: 24px;
+  border: 1px solid #475569;
+  border-radius: 20px;
+  background: rgb(15 23 42 / 95%);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 35%);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease;
+}
+
+.xr-media-controls[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.xr-media-heading,
+.xr-media-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.xr-media-heading output {
+  font-variant-numeric: tabular-nums;
+}
+
+.xr-media-buttons {
+  flex-wrap: wrap;
+}
+
+.xr-media-controls button {
+  min-width: 76px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  background: #1e293b;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xr-media-controls button:hover,
+.xr-media-controls button:focus-visible {
+  background: #334155;
+}
+
+.xr-media-controls :focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+.xr-media-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.xr-media-controls .xr-play {
+  background: #0369a1;
+}
+
+.xr-seek {
+  display: block;
+  margin: 12px 0;
+}
+
+.xr-media-controls input[type='range'] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.xr-volume {
+  flex: 1;
+  min-width: 90px;
+  max-width: 160px;
+}
+
+.xr-media-hint,
+.xr-media-error {
+  margin-top: 16px;
+  color: #cbd5e1;
+  text-align: center;
+  font-size: 14px;
+}
+
+.xr-media-error {
+  color: #fda4af;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xr-media-controls {
+    transition: none;
+    transform: none;
   }
 }

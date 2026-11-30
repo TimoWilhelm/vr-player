@@ -43,13 +43,23 @@ export const useXRSession = () => {
     };
   }, [setXrSession, xrSession]);
 
-  const requestXrSession = useCallback(() => {
-    if (xrSupported && !xrSession) {
-      void navigator.xr?.requestSession('immersive-vr').then((session) => {
-        setXrSession(session);
-      });
-    }
-  }, [setXrSession, xrSession, xrSupported]);
+  const requestXrSession = useCallback(
+    async (overlayRoot?: HTMLElement | null) => {
+      if (xrSupported && !xrSession) {
+        const session = await navigator.xr?.requestSession(
+          'immersive-vr',
+          overlayRoot
+            ? {
+                optionalFeatures: ['dom-overlay'],
+                domOverlay: { root: overlayRoot },
+              }
+            : {},
+        );
+        if (session) setXrSession(session);
+      }
+    },
+    [setXrSession, xrSession, xrSupported],
+  );
 
   return [xrSupported, xrSession, requestXrSession] as const;
 };

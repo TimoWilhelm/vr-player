@@ -13,7 +13,7 @@
   "scripts": {
     "watch": "tsc --watch",
     "build": "tsc",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "tsc -p tsconfig.test.json && node --test test/*.test.cjs",
     "lint": "eslint .",
     "update": "npx npm-check-updates -u"
   },

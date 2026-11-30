@@ -31,6 +31,7 @@ const worker = wrap<VideoRecognitionWorker>(
 export function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const urlInputRef = useRef<HTMLInputElement>(null);
 
   const [layout, setLayout] = useAtom(layoutAtom);
@@ -115,15 +116,20 @@ export function App() {
       {...getRootProps()}
     >
       <Toaster position="bottom-center" reverseOrder={false} />
-      {videoRef.current && canvasRef.current && ready && debug && (
-        <DebugPlayer
-          video={videoRef.current}
-          canvas={canvasRef.current}
-          layout={layout}
-          flipLayout={flipLayout}
-          format={format}
-        />
-      )}
+      <div ref={overlayRef} className="xr-overlay" />
+      {videoRef.current &&
+        canvasRef.current &&
+        ready &&
+        debug &&
+        !xrSession && (
+          <DebugPlayer
+            video={videoRef.current}
+            canvas={canvasRef.current}
+            layout={layout}
+            flipLayout={flipLayout}
+            format={format}
+          />
+        )}
       {videoRef.current && canvasRef.current && ready && xrSession && (
         <VrPlayer
           xrSession={xrSession}
@@ -132,10 +138,15 @@ export function App() {
           layout={layout}
           flipLayout={flipLayout}
           format={format}
+          overlayRoot={overlayRef.current}
         />
       )}
       <div className="mr-10">
-        <UI fileInputProps={getInputProps()} />
+        <UI
+          fileInputProps={getInputProps()}
+          overlayRoot={overlayRef}
+          ready={ready}
+        />
       </div>
       <div className="flex-1 overflow-auto py-4">
         <video

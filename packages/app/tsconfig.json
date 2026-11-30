@@ -3,7 +3,7 @@
     "baseUrl": "src",
     "target": "ESNext",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
+    "types": ["vite/client", "webxr"],
     "allowJs": false,
     "skipLibCheck": true,
     "esModuleInterop": true,

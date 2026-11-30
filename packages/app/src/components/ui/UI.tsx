@@ -11,12 +11,21 @@ import {
   layoutAtom,
   videoUrlAtom,
 } from 'atoms/controls';
+import { toast } from 'react-hot-toast';
 import { useAtom, useAtomValue } from 'jotai';
 import { useXRSession } from 'hooks/useXRSession';
-import clsx from 'clsx';
 import type { DropzoneInputProps } from 'react-dropzone';
+import type { RefObject } from 'react';
 
-export function UI({ fileInputProps }: { fileInputProps: DropzoneInputProps }) {
+export function UI({
+  fileInputProps,
+  overlayRoot,
+  ready,
+}: {
+  fileInputProps: DropzoneInputProps;
+  overlayRoot: RefObject<HTMLDivElement | null>;
+  ready: boolean;
+}) {
   const [autoPlay, setAutoPlay] = useAtom(autoPlayAtom);
   const [autoDetect, setAutoDetect] = useAtom(autoDetectAtom);
 
@@ -39,12 +48,18 @@ export function UI({ fileInputProps }: { fileInputProps: DropzoneInputProps }) {
     >
       <Control
         aria-current={Boolean(xrSession)}
-        disabled={!xrSupported}
+        disabled={!xrSupported || (!xrSession && !ready)}
         onClick={() => {
           if (xrSession) {
-            void xrSession.end();
+            void xrSession
+              .end()
+              .catch(() => toast.error('Unable to exit VR. Please try again.'));
           } else {
-            requestXrSession();
+            void requestXrSession(overlayRoot.current).catch(() =>
+              toast.error(
+                'Unable to enter VR. Check your headset and try again.',
+              ),
+            );
           }
         }}
       >
