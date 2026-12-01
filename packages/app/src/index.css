@@ -4,19 +4,303 @@
   html,
   body,
   #root {
-    height: 100%;
-    @apply bg-gray-900;
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    color-scheme: light;
+    background: #e9edf0;
+    color: #303840;
+    font:
+      13px system-ui,
+      sans-serif;
+  }
+  button,
+  input {
+    font: inherit;
+  }
+  [hidden] {
+    display: none !important;
   }
 }
 
-@layer components {
-  .grid-effect {
-    background:
-      linear-gradient(180deg, transparent 0, var(--color-slate-800) 66vh),
-      fixed 0 0 /20px 20px
-        radial-gradient(rgba(236, 236, 236, 0.2) 1px, transparent 0),
-      fixed 10px 10px /20px 20px
-        radial-gradient(rgba(236, 236, 236, 0.2) 1px, transparent 0);
+.desktop-app {
+  --surface: #e9edf0;
+  --raised: 3px 3px 6px #cdd1d4, -3px -3px 6px #fff;
+  --inset: inset 2px 2px 4px #cdd1d4, inset -2px -2px 4px #fff;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.app-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 20px;
+}
+.app-header h1 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 6px;
+}
+.app-header button,
+.preview-heading button,
+.url-form input {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #d5dade;
+  border-radius: 7px;
+  color: inherit;
+  background: var(--surface);
+}
+.app-header button,
+.preview-heading button {
+  box-shadow: var(--raised);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.app-header button:hover:not(:disabled),
+.preview-heading button:hover:not(:disabled) {
+  background: #f0f3f5;
+}
+.app-header button:active:not(:disabled),
+.app-header button[aria-pressed='true'],
+.preview-heading button:active:not(:disabled) {
+  background: var(--surface);
+  box-shadow: var(--inset);
+}
+.app-header button[aria-pressed='true'] {
+  color: #24425b;
+  font-weight: 600;
+}
+.app-header button:disabled {
+  color: #7a8289;
+  cursor: default;
+  box-shadow: none;
+}
+.app-header button:focus-visible,
+.url-form input:focus-visible,
+.preview-heading button:focus-visible {
+  outline: 2px solid #426c96;
+  outline-offset: 3px;
+}
+.settings-bar {
+  flex: 1 1 740px;
+  min-width: 0;
+}
+.settings-bar fieldset {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.control-group {
+  display: flex;
+  max-width: 100%;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #d5dade;
+  border-radius: 10px;
+  box-shadow: var(--raised);
+}
+.control-group button {
+  box-shadow: none;
+  border-color: transparent;
+  min-width: 0;
+}
+.detecting-status,
+.source-loading {
+  font-size: 12px;
+  color: #68737c;
+}
+.player-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 360px;
+  padding: 24px;
+}
+.player-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+.desktop-video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 68dvh;
+  border-radius: 8px;
+  background: #000;
+  box-shadow: 0 6px 24px #0002;
+}
+.source-controls {
+  width: min(100%, 1000px);
+}
+.source-controls[data-compact='true'] {
+  width: min(100%, 460px);
+}
+.empty-player {
+  font-size: 20px;
+  font-weight: 500;
+  text-align: center;
+}
+.empty-player span {
+  display: inline-block;
+}
+.source-divider {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: min(100%, 460px);
+  margin: 28px auto;
+  color: #59656f;
+}
+.source-divider::before,
+.source-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #cbd1d6;
+  box-shadow: 0 1px #fff;
+}
+.url-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: min(100%, 460px);
+  margin-inline: auto;
+}
+.url-form label {
+  color: #59656f;
+  font-size: 12px;
+}
+.source-controls[data-compact='false'] .url-form label {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.url-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-shadow: var(--inset);
+}
+.url-form input::placeholder {
+  color: #68737c;
+}
+.source-controls[data-compact='true'] .url-form {
+  flex-direction: row;
+  align-items: center;
+}
+.source-controls[data-compact='true'] .url-form label {
+  flex-shrink: 0;
+}
+.source-controls[data-compact='true'] .url-form input {
+  min-height: 36px;
+}
+.app-status {
+  min-height: 32px;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #68737c;
+  font-size: 11px;
+}
+.app-status > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-status a {
+  color: inherit;
+  text-decoration: none;
+}
+.app-status a:hover {
+  text-decoration: underline;
+}
+.preview-panel {
+  position: fixed;
+  bottom: 40px;
+  right: 16px;
+  z-index: 20;
+  width: min(360px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid #d5dade;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px #0003;
+}
+.preview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  font-size: 12px;
+}
+.preview-heading button {
+  min-height: 28px;
+  padding: 0 8px;
+}
+.preview-panel canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.drop-overlay {
+  position: fixed;
+  z-index: 90;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed #68737c;
+  border-radius: 8px;
+  background: rgb(233 237 240 / 94%);
+  pointer-events: none;
+  color: #303840;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    gap: 12px;
+    padding: 16px;
+  }
+  .app-header h1 {
+    flex-basis: 100%;
+  }
+  .app-header button {
+    min-height: 40px;
+  }
+  .settings-bar fieldset {
+    gap: 12px;
+  }
+  .control-group[aria-label='Stereo'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .player-panel {
+    min-height: 300px;
+    padding: 24px 16px;
+  }
+  .empty-player {
+    font-size: 16px;
+  }
+  .app-status {
+    padding-inline: 16px;
   }
 }
 

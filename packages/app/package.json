@@ -20,7 +20,6 @@
     "postcss": "^8.5.8",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "react-dropzone": "^15.0.0",
     "react-hot-toast": "^2.6.0",
     "tailwindcss": "^4.2.2",
     "typescript": "^5.4.3",
@@ -45,6 +44,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test": "tsc -p tsconfig.test.json && node --test test/*.test.mjs",
     "deploy": "wrangler deploy",
     "preview:pages": "wrangler dev"
   }

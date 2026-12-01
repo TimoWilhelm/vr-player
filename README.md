@@ -4,6 +4,15 @@ Play any 180° or 360° videos on your VR HMD using the WebXR APIs. Most common 
 
 Supports mono or stereo video playback with top-bottom or left-right layouts.
 
+### Opening videos
+
+Drop a video file or link anywhere, use **Open file**, or paste a direct video URL into the link field. Pasting opens
+the link immediately; when typing, press Enter. New sources are checked before replacing the current video. If loading
+fails, an error toast appears and the current video keeps playing.
+
+Remote hosts must allow cross-origin playback with an `Access-Control-Allow-Origin` header for this site's origin (or
+`*`). The browser must also support the video's codec and resolution. Local files stay on your device.
+
 ### Playback controls in VR
 
 Load a video, then select **Enter VR**. The floating controls offer play/pause, skip backward/forward 10 seconds, a seek
@@ -22,7 +31,8 @@ implementation.
 ### Development and verification
 
 Use Node.js 22 or later. Run `npm ci`, `npm run build`, and `npm start`. `npm test` checks playback state, visibility
-timing, cleanup and controller-ray hit testing. WebXR requires HTTPS (or localhost) and a compatible browser/headset.
+timing, cleanup, controller-ray hit testing, URL drops, and source-loading failures. WebXR requires HTTPS (or localhost)
+and a compatible browser/headset.
 
 For headset validation, try both DOM overlay and WebGL fallback sessions:
 

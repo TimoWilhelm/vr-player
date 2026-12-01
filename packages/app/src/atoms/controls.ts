@@ -11,5 +11,3 @@ export const flipLayoutAtom = atom(false);
 export const formatAtom = atom<Format>('screen');
 
 export const debugAtom = atom(false);
-
-export const videoUrlAtom = atom<string | null>(null);

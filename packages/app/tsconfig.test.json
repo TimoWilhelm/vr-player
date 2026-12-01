@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src/helper",
+    "outDir": ".test-build"
+  },
+  "include": ["src/helper/videoSource.ts"]
+}
