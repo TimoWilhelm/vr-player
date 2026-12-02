@@ -1,8 +1,29 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vr-player",
+  "main": "src/server/index.ts",
+  "secrets": { "required": ["VIDEO_PROXY_SECRET"] },
   "compatibility_date": "2024-09-23",
   "assets": {
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "ratelimits": [
+    {
+      "name": "VIDEO_PROXY_LIMITER",
+      "namespace_id": "472901",
+      "simple": { "limit": 60, "period": 60 },
+    },
+    {
+      "name": "VIDEO_PROXY_TOTAL_LIMITER",
+      "namespace_id": "472902",
+      "simple": { "limit": 240, "period": 60 },
+    },
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 },
   },
 }

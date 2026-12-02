@@ -1,25 +1,33 @@
 {
   "env": {
-    "jest": true,
+    "jest": true
   },
   "plugins": ["react"],
   "extends": [
     "plugin:react/recommended",
     "plugin:react/jsx-runtime",
-    "../../.eslintrc",
+    "../../.eslintrc"
   ],
   "parserOptions": {
     "sourceType": "module",
-    "project": ["./tsconfig.json"],
+    "project": ["./tsconfig.json"]
   },
+  "overrides": [
+    {
+      "files": ["src/server/**/*.ts"],
+      "parserOptions": { "project": ["./tsconfig.worker.json"] },
+      "env": { "worker": true },
+      "rules": { "import/no-default-export": "off" }
+    }
+  ],
   "settings": {
     "react": {
-      "version": "detect",
+      "version": "detect"
     },
     "import/resolver": {
       "node": {
-        "paths": ["src"],
-      },
-    },
-  },
+        "paths": ["src"]
+      }
+    }
+  }
 }

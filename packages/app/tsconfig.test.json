@@ -5,5 +5,5 @@
     "rootDir": "src/helper",
     "outDir": ".test-build"
   },
-  "include": ["src/helper/videoSource.ts"]
+  "include": ["src/helper/videoSource.ts", "src/helper/mediaProxy.ts"]
 }

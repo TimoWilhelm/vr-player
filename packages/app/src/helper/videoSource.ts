@@ -1,3 +1,5 @@
+import { getMediaProxyUrl, isProxyAllowed } from './mediaProxy.js';
+
 export function parseVideoUrl(value: string): string | null {
   try {
     const url = new URL(value.trim());
@@ -67,4 +69,26 @@ export function loadVideo(
     if (signal.aborted) onAbort();
     else if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) onLoaded();
   });
+}
+
+export async function loadRemoteVideo(
+  video: HTMLVideoElement,
+  url: string,
+  signal: AbortSignal,
+): Promise<string> {
+  const load = async (source: string) => {
+    const loaded = loadVideo(video, signal);
+    video.src = source;
+    await loaded;
+    return source;
+  };
+  try {
+    return await load(url);
+  } catch (error) {
+    if (signal.aborted || !isProxyAllowed(url)) throw error;
+    const proxy = await getMediaProxyUrl(url, signal);
+    video.removeAttribute('src');
+    video.load();
+    return load(proxy);
+  }
 }

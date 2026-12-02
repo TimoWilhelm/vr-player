@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": [],
+    "rootDir": "src"
+  },
+  "include": ["src/server/**/*.ts", ".worker-types.d.ts"],
+  "exclude": []
+}

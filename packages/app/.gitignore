@@ -8,6 +8,7 @@
 # testing
 /coverage
 /.test-build
+/.worker-types.d.ts
 
 # production
 /build
@@ -18,6 +19,7 @@
 .env.development.local
 .env.test.local
 .env.production.local
+.dev.vars*
 
 npm-debug.log*
 yarn-debug.log*

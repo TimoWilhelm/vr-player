@@ -1,4 +1,9 @@
-import { loadVideo, parseVideoUrl, videoName } from 'helper/videoSource';
+import {
+  loadRemoteVideo,
+  loadVideo,
+  parseVideoUrl,
+  videoName,
+} from 'helper/videoSource';
 import { toast } from 'react-hot-toast';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -47,13 +52,18 @@ export function useVideoSource() {
     let committed = false;
     setLoading(true);
     try {
-      const loaded = loadVideo(video, controller.signal);
-      video.src = url;
-      await loaded;
+      let playbackUrl = url;
+      if (typeof input === 'string') {
+        playbackUrl = await loadRemoteVideo(video, url, controller.signal);
+      } else {
+        const loaded = loadVideo(video, controller.signal);
+        video.src = url;
+        await loaded;
+      }
       if (controller.signal.aborted) return;
       toast.dismiss('video-source-error');
       setSource({
-        url,
+        url: playbackUrl,
         name: typeof input === 'string' ? videoName(url) : input.name,
         kind: typeof input === 'string' ? 'url' : 'file',
         width: video.videoWidth,

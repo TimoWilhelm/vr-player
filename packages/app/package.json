@@ -41,10 +41,11 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "vite build",
+    "build": "npm run types:worker && tsc -p tsconfig.worker.json && vite build",
+    "types:worker": "wrangler types .worker-types.d.ts",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "tsc -p tsconfig.test.json && node --test test/*.test.mjs",
+    "test": "npm run types:worker && tsc -p tsconfig.test.json && tsc -p tsconfig.worker.json --noEmit false --outDir .test-build/worker && node --test test/*.test.mjs",
     "deploy": "wrangler deploy",
     "preview:pages": "wrangler dev"
   }

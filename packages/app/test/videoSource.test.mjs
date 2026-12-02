@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   getDroppedUrl,
   loadVideo,
+  loadRemoteVideo,
   parseVideoUrl,
   videoName,
 } from '../.test-build/videoSource.js';
@@ -108,4 +109,92 @@ test('times out an unresponsive video host', async (t) => {
   const rejected = assert.rejects(promise, /Unable to load video/);
   t.mock.timers.tick(30000);
   await rejected;
+});
+
+function remoteMedia(t, respond) {
+  globalThis.HTMLMediaElement = { HAVE_CURRENT_DATA: 2 };
+  t.after(() => delete globalThis.HTMLMediaElement);
+  const attempts = [];
+  const video = Object.assign(new EventTarget(), {
+    readyState: 0,
+    videoWidth: 0,
+    videoHeight: 0,
+    removeAttribute() {},
+    load() {
+      this.readyState = 0;
+      this.videoWidth = 0;
+      this.videoHeight = 0;
+    },
+  });
+  Object.defineProperty(video, 'src', {
+    set(source) {
+      attempts.push(source);
+      queueMicrotask(() => respond(source, video));
+    },
+  });
+  return { video, attempts, controller: new AbortController() };
+}
+function decoded(video) {
+  video.videoWidth = 640;
+  video.videoHeight = 360;
+  video.readyState = 2;
+  video.dispatchEvent(new Event('loadeddata'));
+}
+
+test('successful direct playback never uses the proxy', async (t) => {
+  const api = t.mock.method(globalThis, 'fetch', () => {
+    throw new Error('Unexpected proxy request');
+  });
+  const { video, attempts, controller } = remoteMedia(t, (_source, video) =>
+    decoded(video),
+  );
+  assert.equal(await loadRemoteVideo(video, url, controller.signal), url);
+  assert.deepEqual(attempts, [url]);
+  assert.equal(api.mock.callCount(), 0);
+});
+
+test('a failed direct load obtains a grant and retries the media element', async (t) => {
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json(++calls === 1 ? { csrf: 'session' } : { token: 'grant' }),
+  );
+  const { video, attempts, controller } = remoteMedia(t, (source, video) =>
+    source === url ? video.dispatchEvent(new Event('error')) : decoded(video),
+  );
+  assert.equal(
+    await loadRemoteVideo(video, url, controller.signal),
+    '/api/video?token=grant',
+  );
+  assert.deepEqual(attempts, [url, '/api/video?token=grant']);
+  assert.equal(calls, 2);
+});
+
+test('aborting a load prevents an automatic proxy retry', async (t) => {
+  const api = t.mock.method(globalThis, 'fetch', () => {
+    throw new Error('Unexpected proxy request');
+  });
+  const { video, attempts, controller } = remoteMedia(t, () =>
+    controller.abort(),
+  );
+  await assert.rejects(loadRemoteVideo(video, url, controller.signal), {
+    name: 'AbortError',
+  });
+  assert.deepEqual(attempts, [url]);
+  assert.equal(api.mock.callCount(), 0);
+});
+
+test('proxy authorization failures do not assign a new media source', async (t) => {
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response('Forbidden', { status: 403 }),
+  );
+  const { video, attempts, controller } = remoteMedia(t, (_source, video) =>
+    video.dispatchEvent(new Event('error')),
+  );
+  await assert.rejects(
+    loadRemoteVideo(video, url, controller.signal),
+    /playback session/,
+  );
+  assert.deepEqual(attempts, [url]);
 });
