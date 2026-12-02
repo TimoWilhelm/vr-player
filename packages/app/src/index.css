@@ -6,6 +6,9 @@
   #root {
     min-height: 100%;
   }
+  html {
+    scrollbar-gutter: stable;
+  }
   body {
     margin: 0;
     color-scheme: light;
@@ -73,7 +76,9 @@
 }
 .app-header button[aria-pressed='true'] {
   color: #24425b;
-  font-weight: 600;
+}
+.enter-vr {
+  min-inline-size: 6.5em;
 }
 .app-header button:disabled {
   color: #7a8289;
@@ -117,6 +122,15 @@
 .source-loading {
   font-size: 12px;
   color: #68737c;
+  min-block-size: 1lh;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.detecting-status {
+  inline-size: 10ch;
+}
+.source-loading {
+  min-inline-size: 8ch;
 }
 .player-panel {
   display: flex;

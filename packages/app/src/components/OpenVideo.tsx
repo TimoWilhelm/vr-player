@@ -74,11 +74,9 @@ export function VideoUrl({
           }
         }}
       />
-      {loading && (
-        <span className="source-loading" role="status">
-          Loading…
-        </span>
-      )}
+      <span className="source-loading" role="status">
+        {loading ? 'Loading…' : ''}
+      </span>
     </form>
   );
 }

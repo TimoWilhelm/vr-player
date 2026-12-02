@@ -35,11 +35,9 @@ export function UI({ disabled }: { disabled: boolean }) {
         >
           Auto-detect
         </button>
-        {detecting && (
-          <span className="detecting-status" role="status">
-            Detecting…
-          </span>
-        )}
+        <span className="detecting-status" role="status">
+          {detecting ? 'Detecting…' : ''}
+        </span>
         <div className="control-group" role="group" aria-label="Stereo">
           <button
             type="button"
