@@ -1,6 +1,7 @@
 import { DebugPlayer } from 'components/DebugPlayer';
 import { EnterVr } from './EnterVr';
 import { OpenFile, VideoUrl } from './OpenVideo';
+import { PreviewWindow } from './PreviewWindow';
 import { Toaster, toast } from 'react-hot-toast';
 import { UI } from './ui/UI';
 import { VrPlayer } from 'components/VrPlayer';
@@ -222,19 +223,11 @@ export function App() {
           GitHub
         </a>
       </footer>
-      <div className="preview-panel" hidden={!debug || !!xrSession || !source}>
-        <div className="preview-heading">
-          <span>VR preview</span>
-          <button
-            type="button"
-            onClick={() => setDebug(false)}
-            aria-label="Close preview"
-          >
-            ×
-          </button>
-        </div>
-        <canvas ref={canvasRef} />
-      </div>
+      <PreviewWindow
+        canvasRef={canvasRef}
+        hidden={!debug || !!xrSession || !source}
+        onClose={() => setDebug(false)}
+      />
       {dragging && <div className="drop-overlay">Drop video here</div>}
     </div>
   );

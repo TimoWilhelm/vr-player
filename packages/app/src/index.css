@@ -49,7 +49,6 @@
   margin-right: 6px;
 }
 .app-header button,
-.preview-heading button,
 .url-form input {
   min-height: 36px;
   padding: 7px 12px;
@@ -58,19 +57,16 @@
   color: inherit;
   background: var(--surface);
 }
-.app-header button,
-.preview-heading button {
+.app-header button {
   box-shadow: var(--raised);
   cursor: pointer;
   white-space: nowrap;
 }
-.app-header button:hover:not(:disabled),
-.preview-heading button:hover:not(:disabled) {
+.app-header button:hover:not(:disabled) {
   background: #f0f3f5;
 }
 .app-header button:active:not(:disabled),
-.app-header button[aria-pressed='true'],
-.preview-heading button:active:not(:disabled) {
+.app-header button[aria-pressed='true'] {
   background: var(--surface);
   box-shadow: var(--inset);
 }
@@ -87,7 +83,8 @@
 }
 .app-header button:focus-visible,
 .url-form input:focus-visible,
-.preview-heading button:focus-visible {
+.preview-panel:focus-visible,
+.preview-close:focus-visible {
   outline: 2px solid #426c96;
   outline-offset: 3px;
 }
@@ -286,31 +283,47 @@
 }
 .preview-panel {
   position: fixed;
-  bottom: 40px;
-  right: 16px;
+  bottom: 8px;
+  right: 8px;
   z-index: 20;
-  width: min(360px, calc(100vw - 32px));
+  width: min(360px, calc(100vw - 16px), calc((100dvh - 16px) * 16 / 9));
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid #d5dade;
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: 0 4px 16px #0003;
+  border-radius: 5px;
+  background: #000;
+  box-shadow: 0 2px 8px #0002;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
-.preview-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px;
-  font-size: 12px;
+.preview-panel[data-dragging='true'] {
+  cursor: grabbing;
 }
-.preview-heading button {
-  min-height: 28px;
-  padding: 0 8px;
+.preview-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(233 237 240 / 85%);
+  color: #303840;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.preview-close:hover {
+  background: #e9edf0;
 }
 .preview-panel canvas {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
 }
 .drop-overlay {
   position: fixed;
