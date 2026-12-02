@@ -28,16 +28,18 @@ export function UI({ disabled }: { disabled: boolean }) {
         >
           Autoplay
         </button>
-        <button
-          type="button"
-          aria-pressed={autoDetect}
-          onClick={() => setAutoDetect(!autoDetect)}
-        >
-          Auto-detect
-        </button>
-        <span className="detecting-status" role="status">
-          {detecting ? 'Detecting…' : ''}
-        </span>
+        <div className="auto-detect-control" data-detecting={detecting}>
+          <button
+            type="button"
+            aria-pressed={autoDetect}
+            onClick={() => setAutoDetect(!autoDetect)}
+          >
+            Auto-detect
+          </button>
+          <span className="sr-only" role="status">
+            {detecting ? 'Detecting video settings…' : ''}
+          </span>
+        </div>
         <div className="control-group" role="group" aria-label="Stereo">
           <button
             type="button"
@@ -60,14 +62,23 @@ export function UI({ disabled }: { disabled: boolean }) {
           >
             Top / bottom
           </button>
-          <button
-            type="button"
-            aria-pressed={flipLayout && layout !== 'mono'}
-            disabled={layout === 'mono'}
-            onClick={() => setFlipLayout(!flipLayout)}
+          <div
+            className="swap-eyes-control"
+            data-visible={layout !== 'mono'}
+            aria-hidden={layout === 'mono'}
+            inert={layout === 'mono'}
           >
-            Swap eyes
-          </button>
+            <div>
+              <button
+                type="button"
+                aria-pressed={flipLayout && layout !== 'mono'}
+                disabled={layout === 'mono'}
+                onClick={() => setFlipLayout(!flipLayout)}
+              >
+                Swap eyes
+              </button>
+            </div>
+          </div>
         </div>
         <div className="control-group" role="group" aria-label="Projection">
           <button
